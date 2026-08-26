@@ -60,7 +60,7 @@ function main {
 	# -----
 	# Fetch directory names and their last modification timestamps (in epoch seconds) via SSH.
 	# Using stat -c "%Y %n" on Linux (or find) over SSH to inspect remote directories.
-	log "Connecting ${NAS_USER}@${NAS_HOST} to retrieve backup data from ${NAS_PATH}"
+	log "Connecting ${NAS_USER}@${NAS_HOST} with key ${USER_SSH_KEY} to retrieve backup data from ${NAS_PATH}"
 	local remote_data=$(ssh -i "${USER_SSH_KEY}" -o ConnectTimeout=10 "${NAS_USER}@${NAS_HOST}" "find '${NAS_PATH}' -maxdepth 1 -mindepth 1 -type d -exec stat -c '%Y %n' {} +" 2>/dev/null)
 
 	if [ ${?} -ne 0 ] || [ -z "${remote_data}" ]; then
