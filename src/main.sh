@@ -45,7 +45,7 @@ function main {
 	done
 
 	# CHECK vars
-	for var in NAS_USER NAS_HOST NAS_PATH ALERT_AFTER_DAYS IGNORE_DIRS; do
+	for var in NAS_USER NAS_HOST NAS_PATH ALERT_AFTER_DAYS IGNORE_DIRS USER_SSH_KEY; do
 		if [[ -z "${!var}" ]]; then
 			log "<3> Required var missing: ${var}"
 			exit 1
@@ -61,7 +61,7 @@ function main {
 	# Fetch directory names and their last modification timestamps (in epoch seconds) via SSH.
 	# Using stat -c "%Y %n" on Linux (or find) over SSH to inspect remote directories.
 	log "Connecting ${NAS_USER}@${NAS_HOST} to retrieve backup data from ${NAS_PATH}"
-	local remote_data=$(ssh -o ConnectTimeout=10 "${NAS_USER}@${NAS_HOST}" "find '${NAS_PATH}' -maxdepth 1 -mindepth 1 -type d -exec stat -c '%Y %n' {} +" 2>/dev/null)
+	local remote_data=$(ssh -i "${USER_SSH_KEY}" -o ConnectTimeout=10 "${NAS_USER}@${NAS_HOST}" "find '${NAS_PATH}' -maxdepth 1 -mindepth 1 -type d -exec stat -c '%Y %n' {} +" 2>/dev/null)
 
 	if [ ${?} -ne 0 ] || [ -z "${remote_data}" ]; then
 		log "<3>ERROR: Failed to connect to NAS or retrieve backup directory data from ${NAS_PATH}."
