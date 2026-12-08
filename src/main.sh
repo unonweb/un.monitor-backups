@@ -9,7 +9,7 @@ APP_NAME="${SCRIPT_PARENT##*/}"
 
 PATH_CONFIG="${SCRIPT_PARENT}/config.cfg"
 PATH_DEFAULTS="${SCRIPT_PARENT}/defaults.cfg"
-
+VERSION=1.261208.1
 # Array to collect users with stale backups
 stale_users=()
 
@@ -64,7 +64,7 @@ function main {
 	local remote_data=$(ssh -i "${USER_SSH_KEY}" -o ConnectTimeout=10 "${NAS_USER}@${NAS_HOST}" "find '${NAS_PATH}' -maxdepth 1 -mindepth 1 -type d -exec stat -c '%Y %n' {} +" 2>/dev/null)
 
 	if [ ${?} -ne 0 ] || [ -z "${remote_data}" ]; then
-		log "<3>ERROR: Failed to connect to NAS or retrieve backup directory data from ${NAS_PATH}."
+		log "<3>ERROR: Failed to connect to NAS or retrieve backup data from ${NAS_PATH}."
 		exit 1
 	fi
 
@@ -102,6 +102,13 @@ function main {
 
 		# alert
 		alert "Fehlende Backups" "${msg}"
+
+		# print
+		echo
+		echo "Folgende Accounts haben seit mehr als ${ALERT_AFTER_DAYS} Tagen kein Backup auf ${NAS_PATH} gemacht:"
+		for entry in "${stale_users[@]}"; do
+			echo "- ${entry}"
+		done
 	else
 		log "All backups are up to date (within ${ALERT_AFTER_DAYS} days)."
 	fi
